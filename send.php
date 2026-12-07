@@ -40,75 +40,11 @@ function поле(string $имя, int $макс): string {
     return trim(mb_substr($v, 0, $макс));
 }
 
-// Отправка напрямую на почтовый сервер получателя (в обход почты хостинга). Возвращает [успех, протокол].
-function письмо_напрямую(string $кому, string $от, string $тема, string $заголовки, string $тело, bool $пробная = false): array {
-    $лог = [];
-    $домен = substr(strrchr($кому, '@'), 1);
-    $серверы = [];
-    if (@getmxrr($домен, $mx, $вес)) { array_multisort($вес, $mx); $серверы = $mx; }
-    if (!$серверы) $серверы = [$домен];
-    foreach (array_slice($серверы, 0, 3) as $хост) {
-        $лог[] = "MX $хост";
-        $с = @stream_socket_client("tcp://$хост:25", $ен, $ес, 12);
-        if (!$с) { $лог[] = "нет соединения: $ес"; continue; }
-        stream_set_timeout($с, 15);
-        $чтение = function () use ($с, &$лог) {
-            $o = '';
-            while (($l = fgets($с, 1024)) !== false) { $o .= $l; if (strlen($l) < 4 || $l[3] === ' ') break; }
-            $лог[] = '< ' . trim($o);
-            return $o;
-        };
-        $слать = function (string $к) use ($с, &$лог, $чтение) { $лог[] = '> ' . (strpos($к, 'DATA') === 0 ? 'DATA' : $к); fwrite($с, $к . "\r\n"); return $чтение(); };
-        $ok = function (string $о, string $ждем) { return strpos($о, $ждем) === 0; };
-        $чтение();
-        $имяХоста = 'doskaagency.ru';
-        $о = $слать("EHLO $имяХоста");
-        if (stripos($о, 'STARTTLS') !== false) {
-            $слать('STARTTLS');
-            if (@stream_socket_enable_crypto($с, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) { $лог[] = 'TLS включен'; $слать("EHLO $имяХоста"); }
-            else $лог[] = 'TLS не удалось';
-        }
-        $о = $слать("MAIL FROM:<$от>");
-        if (!$ok($о, '250')) { fclose($с); continue; }
-        $о = $слать("RCPT TO:<$кому>");
-        if (!$ok($о, '250')) { $слать('QUIT'); fclose($с); continue; }
-        if ($пробная) { $слать('RSET'); $слать('QUIT'); fclose($с); return [true, $лог]; }
-        $о = $слать('DATA');
-        if (!$ok($о, '354')) { fclose($с); continue; }
-        $письмо = 'Date: ' . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(8)) . "@doskaagency.ru>\r\nTo: $кому\r\nSubject: $тема\r\n" . $заголовки . "\r\n\r\n" . $тело;
-        $письмо = preg_replace('/^\./m', '..', str_replace("\r\n", "\n", $письмо));
-        $письмо = str_replace("\n", "\r\n", $письмо);
-        fwrite($с, $письмо . "\r\n.\r\n");
-        $о = $чтение();
-        $слать('QUIT'); fclose($с);
-        if ($ok($о, '250')) return [true, $лог];
-    }
-    return [false, $лог];
-}
-
 function одна_строка(string $s): string {
     return trim(preg_replace('/[\r\n]+/', ' ', $s));
 }
 
 
-// временная диагностика (убрать после настройки)
-if (isset($_GET['diag']) && hash_equals('dg-c6dc448c44d62b99', (string)$_GET['diag'])) {
-    $порты = [];
-    foreach ([['smtp.gmail.com', 587], ['smtp.gmail.com', 465], ['localhost', 25], ['localhost', 587]] as [$х, $п]) {
-        $с = @stream_socket_client("tcp://$х:$п", $ен, $ес, 6);
-        $порты["$х:$п"] = $с ? 'открыт' : "закрыт ($ес)";
-        if ($с) { stream_set_timeout($с, 4); $порты["$х:$п"] .= ' ' . trim((string)fgets($с, 200)); fclose($с); }
-    }
-    $имя = gethostname();
-    echo json_encode([
-        'host' => $имя, 'ip' => @gethostbyname($имя),
-        'dmarc' => @dns_get_record('_dmarc.doskaagency.ru', DNS_TXT),
-        'spf_reg' => @dns_get_record('_spf.hosting.reg.ru', DNS_TXT),
-        'порты' => $порты,
-        'sendmail_from' => ini_get('sendmail_from'),
-    ], JSON_UNESCAPED_UNICODE);
-    exit;
-}
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') ответ(false, 'Метод не поддерживается', 405);
 if ($origin !== '' && !in_array($origin, РАЗРЕШЕНО, true)) ответ(false, 'Запрещено', 403);
 
@@ -194,8 +130,7 @@ if ($вложение) {
 }
 
 $тема_кодированная = '=?UTF-8?B?' . base64_encode($тема_письма) . '?=';
-[$отправлено] = письмо_напрямую(ПОЛУЧАТЕЛЬ, ОТПРАВИТЕЛЬ, $тема_кодированная, implode("\r\n", $заголовки), $тело);
-if (!$отправлено) $отправлено = @mail(ПОЛУЧАТЕЛЬ, $тема_кодированная, $тело, implode("\r\n", $заголовки), '-f' . ОТПРАВИТЕЛЬ);
+$отправлено = @mail(ПОЛУЧАТЕЛЬ, $тема_кодированная, $тело, implode("\r\n", $заголовки), '-f' . ОТПРАВИТЕЛЬ);
 if (!$отправлено) $отправлено = @mail(ПОЛУЧАТЕЛЬ, $тема_кодированная, $тело, implode("\r\n", $заголовки));
 
 if (!$отправлено) ответ(false, 'Не удалось отправить письмо', 500);

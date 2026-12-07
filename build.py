@@ -94,6 +94,15 @@ FOOT='''
 <script src="https://doskaagency.online/widget/src/support.js" data-project="pk_doska_aXcedvwkiXc" defer></script>
 </body></html>
 '''
+import hashlib
+def версия(файл):
+    # метка по содержимому файла: при любом изменении адрес меняется, и кэш браузера и Cloudflare обновляется сразу
+    try: return hashlib.md5(open(файл,'rb').read()).hexdigest()[:8]
+    except OSError: return '0'
+def с_версией(html):
+    for f in ('styles.css','data.js','script.js'):
+        html=html.replace('/%s"'%f,'/%s?v=%s"'%(f,версия(f)))
+    return html
 def page(path,title,desc,body):
     h=HEAD.format(title=title,desc=desc,site=SITE,path=path)
     foot=FOOT
@@ -101,7 +110,7 @@ def page(path,title,desc,body):
         h=h.replace('<a class="logo" href="/">ДОСКА</a>','<a class="logo logo-long" href="/">ДОСКА.ПОДДЕРЖКА</a>')
     if 'class="form"' in body:   # подвал наезжает на белый блок формы
         foot=foot.replace('<footer class="foot">','<footer class="foot lap">',1)
-    return h+body+foot
+    return с_версией(h+body+foot)
 D='ДОСКА – агентство: помогаем брендам решать дизайн-задачи. Сайты, презентации, приложения, брендинг.'
 FORM='''<section class="form" id="заявка"><div class="wrap">
   <form id="форма">

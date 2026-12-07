@@ -754,3 +754,6 @@ body.lock .chat-fab{opacity:0;pointer-events:none}
 .err{margin-top:14px;font-size:14px;line-height:1.5;color:#b3261e;font-weight:500}
 .err[hidden]{display:none}
 .err a{text-decoration:underline;text-underline-offset:3px}
+
+.modal-hint{font-size:13px;color:var(--mute);line-height:1.5}
+.modal-hint a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}

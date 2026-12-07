@@ -325,19 +325,29 @@
   });
 
   /* ---------- формы (отправка на почту подключим в конце) ---------- */
-  /* Заявки уходят на send.php (хостинг рег.ру), он отправляет письмо на hello@doskaagency.ru */
-  const АДРЕС_ФОРМЫ=location.hostname.endsWith('doskaagency.ru')?'/send.php':'https://doskaagency.ru/send.php';
+  /* Заявки уходят через Web3Forms на почту владельца. Ключ публичный: его можно хранить в коде сайта. */
+  const КЛЮЧ_ФОРМ='41834673-0071-4b24-8ba3-51f5f7780196';
   function спасибо(ф){ф.querySelector('button[type=submit]').disabled=true;ф.querySelector('.err').hidden=true;ф.querySelector('.ok').classList.add('show')}
   function отправить(ф,источник){
     const кн=ф.querySelector('button[type=submit]'),err=ф.querySelector('.err'),текст=кн.textContent;
-    err.hidden=true;кн.disabled=true;кн.textContent='отправляем…';
     const д=new FormData(ф);
-    д.append('источник',источник);д.append('страница',location.href);
-    fetch(АДРЕС_ФОРМЫ,{method:'POST',body:д})
-      .then(r=>r.json().catch(()=>({ok:false})))
+    if(д.get('website')){спасибо(ф);return}   /* ловушка для ботов */
+    err.hidden=true;кн.disabled=true;кн.textContent='отправляем…';
+    const п=(к)=>String(д.get(к)||'').trim();
+    const тело={
+      access_key:КЛЮЧ_ФОРМ,
+      subject:'Заявка с сайта: '+(п('тема')||'без темы')+' – '+п('имя'),
+      from_name:'Сайт ДОСКА',
+      'Имя':п('имя'),'Связь':п('связь'),'Тема':п('тема'),'Услуга':п('услуга'),'Бюджет':п('бюджет'),'Тариф':п('тариф'),
+      'Задача':п('задача'),'Форма':источник,'Страница':location.href
+    };
+    Object.keys(тело).forEach(к=>{if(тело[к]==='')delete тело[к]});
+    if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(п('связь')))тело.replyto=п('связь');
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(тело)})
+      .then(r=>r.json().catch(()=>({success:false})))
       .then(о=>{
-        if(о&&о.ok){кн.textContent=текст;спасибо(ф)}
-        else{кн.disabled=false;кн.textContent=текст;err.hidden=false;if(о&&о.error)err.dataset.msg=о.error}
+        if(о&&о.success){кн.textContent=текст;спасибо(ф)}
+        else{кн.disabled=false;кн.textContent=текст;err.hidden=false}
       })
       .catch(()=>{кн.disabled=false;кн.textContent=текст;err.hidden=false});
   }
@@ -351,7 +361,6 @@
     const задать=(s,v)=>{s.value=v;s.dispatchEvent(new Event('change'))};
     const сброс=()=>{
       фо.reset();$('button[type=submit]',фо).disabled=false;$('.ok',фо).classList.remove('show');$('.err',фо).hidden=true;
-      $('.attach-t',фо).textContent='прикрепить файл';
     };
     const открыть=(о)=>{
       был=document.activeElement;
@@ -373,8 +382,6 @@
     $$('[data-close]',окно).forEach(x=>x.addEventListener('click',закрыть));
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&окно.classList.contains('open'))закрыть()});
     фо.addEventListener('submit',e=>{e.preventDefault();отправить(фо,'окно «заказать дизайн»')});
-    const файл=$('input[type=file]',фо),имя=$('.attach-t',фо);
-    файл.addEventListener('change',()=>{имя.textContent=файл.files[0]?файл.files[0].name:'прикрепить файл'});
   }
 
   /* ---------- куки ---------- */

@@ -2,3 +2,4 @@
 build.py
 serve.json
 assets/cases/*-original.*
+send.php

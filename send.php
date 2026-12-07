@@ -91,11 +91,22 @@ function одна_строка(string $s): string {
 }
 
 
-// временная диагностика (убрать после настройки): ?diag=<метка> проверяет связь с почтовым сервером Google без отправки письма
+// временная диагностика (убрать после настройки)
 if (isset($_GET['diag']) && hash_equals('dg-c6dc448c44d62b99', (string)$_GET['diag'])) {
-    [$ок, $лог] = письмо_напрямую(ПОЛУЧАТЕЛЬ, ОТПРАВИТЕЛЬ, 'diag', '', 'diag', true);
-    $txt = @dns_get_record('doskaagency.ru', DNS_TXT);
-    echo json_encode(['php' => PHP_VERSION, 'sendmail_path' => ini_get('sendmail_path'), 'ok' => $ок, 'лог' => $лог, 'txt' => $txt], JSON_UNESCAPED_UNICODE);
+    $порты = [];
+    foreach ([['smtp.gmail.com', 587], ['smtp.gmail.com', 465], ['localhost', 25], ['localhost', 587]] as [$х, $п]) {
+        $с = @stream_socket_client("tcp://$х:$п", $ен, $ес, 6);
+        $порты["$х:$п"] = $с ? 'открыт' : "закрыт ($ес)";
+        if ($с) { stream_set_timeout($с, 4); $порты["$х:$п"] .= ' ' . trim((string)fgets($с, 200)); fclose($с); }
+    }
+    $имя = gethostname();
+    echo json_encode([
+        'host' => $имя, 'ip' => @gethostbyname($имя),
+        'dmarc' => @dns_get_record('_dmarc.doskaagency.ru', DNS_TXT),
+        'spf_reg' => @dns_get_record('_spf.hosting.reg.ru', DNS_TXT),
+        'порты' => $порты,
+        'sendmail_from' => ini_get('sendmail_from'),
+    ], JSON_UNESCAPED_UNICODE);
     exit;
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') ответ(false, 'Метод не поддерживается', 405);

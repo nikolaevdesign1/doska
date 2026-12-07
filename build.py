@@ -39,7 +39,7 @@ HEAD='''<!doctype html>
     <div class="nav-extra">
       <p class="nav-lab">связаться</p>
       <a href="https://t.me/oleg_nikolaev1" target="_blank" rel="noopener">Телеграм</a>
-      <a href="mailto:hello@doska.agency">hello@doska.agency</a>
+      <a href="mailto:hello@doskaagency.com">hello@doskaagency.com</a>
       <button class="btn btn-accent" type="button" data-order>заказать дизайн</button>
     </div>
   </nav>
@@ -56,7 +56,7 @@ FOOT='''
       <div><h4>меню</h4><ul>
         <li><a href="https://dprofile.ru/nikolaev_design1" target="_blank" rel="noopener">кейсы</a></li>
         <li><a href="/lenta">лента</a></li><li><a href="/podderzhka">поддержка</a></li><li><a href="/kontakty">контакты</a></li><li><a href="/#заявка">заявка</a></li></ul></div>
-      <div><h4>связаться</h4><ul><li><a href="mailto:hello@doska.agency">hello@doska.agency</a></li></ul></div>
+      <div><h4>связаться</h4><ul><li><a href="mailto:hello@doskaagency.com">hello@doskaagency.com</a></li></ul></div>
     </div>
   </div>
   <div class="big" aria-hidden="true">ДОСКА</div>
@@ -70,7 +70,7 @@ FOOT='''
     <form class="modal-form" id="форма-окна">
       <button class="modal-x" type="button" data-close aria-label="Закрыть">×</button>
       <h3 id="окно-заголовок">оставьте обращение и мы вернемся в ближайшее время</h3>
-      <p class="form-contact"><a href="mailto:info@doska.agency">info@doska.agency</a> или напишите в <a href="https://t.me/oleg_nikolaev1" target="_blank" rel="noopener">Телеграм</a></p>
+      <p class="form-contact"><a href="mailto:hello@doskaagency.com">hello@doskaagency.com</a> или напишите в <a href="https://t.me/oleg_nikolaev1" target="_blank" rel="noopener">Телеграм</a></p>
       <p class="modal-sub">Заполните форму – мы ответим и предложим следующий шаг.</p>
       <p class="tariff-chip" id="чип-тарифа" hidden></p>
       <input type="hidden" name="тариф" id="тариф-окна">
@@ -103,7 +103,7 @@ def page(path,title,desc,body):
 D='ДОСКА – агентство: помогаем брендам решать дизайн-задачи. Сайты, презентации, приложения, брендинг.'
 FORM='''<section class="form" id="заявка"><div class="wrap">
   <form id="форма">
-    <p class="form-contact"><a href="mailto:info@doska.agency">info@doska.agency</a> или напишите в <a href="https://t.me/oleg_nikolaev1" target="_blank" rel="noopener">Телеграм</a></p>
+    <p class="form-contact"><a href="mailto:hello@doskaagency.com">hello@doskaagency.com</a> или напишите в <a href="https://t.me/oleg_nikolaev1" target="_blank" rel="noopener">Телеграм</a></p>
     <div class="row"><label>привет! <span class="emo" role="img" aria-label="приветствие" style="--r:-14deg">👋</span> меня зовут</label><input required placeholder="введите ваше имя"></div>
     <div class="row"><label>тема нашего разговора</label>
       <select class="cs" name="тема"><option>Новый проект</option><option>Тарифы и стоимость</option><option>Техническая поддержка</option><option>Сотрудничество</option><option>Другое</option></select></div>
@@ -296,7 +296,7 @@ POLITIKA='''
   <p>Данные могут обрабатываться поставщиками, которые помогают нам работать: хостинг сайта и сервисы отправки почты. Передача данных третьим лицам осуществляется только в случаях и в порядке, разрешенных законом.</p>
 
   <h2>6. Ваши права</h2>
-  <p>Вы можете в любой момент: узнать, какие данные о вас мы обрабатываем; потребовать уточнить, заблокировать или удалить их; отозвать согласие на обработку. Для этого напишите нам на <a href="mailto:hello@doska.agency">hello@doska.agency</a>. Мы ответим в сроки, установленные законом.</p>
+  <p>Вы можете в любой момент: узнать, какие данные о вас мы обрабатываем; потребовать уточнить, заблокировать или удалить их; отозвать согласие на обработку. Для этого напишите нам на <a href="mailto:hello@doskaagency.com">hello@doskaagency.com</a>. Мы ответим в сроки, установленные законом.</p>
 
   <h2>7. Файлы куки</h2>
   <p>Куки – небольшие файлы, которые сохраняются в вашем браузере. Мы используем их, чтобы сайт работал корректно и запоминал ваш выбор, например согласие на куки. Вы можете отключить куки в настройках браузера, но часть функций сайта может работать иначе.</p>
@@ -308,7 +308,7 @@ POLITIKA='''
   <p>Мы можем обновлять политику. Актуальная редакция всегда доступна на этой странице, дата редакции указана вверху.</p>
 
   <h2>10. Контакты оператора</h2>
-  <p>Индивидуальный предприниматель Николаев Олег Игоревич, ИНН 780248664938.<br>Почта для обращений: <a href="mailto:hello@doska.agency">hello@doska.agency</a>.<br>Остальные данные – на странице <a href="/rekvizity">реквизитов</a>.</p>
+  <p>Индивидуальный предприниматель Николаев Олег Игоревич, ИНН 780248664938.<br>Почта для обращений: <a href="mailto:hello@doskaagency.com">hello@doskaagency.com</a>.<br>Остальные данные – на странице <a href="/rekvizity">реквизитов</a>.</p>
 </div></main>
 '''
 REKVIZITY='''
@@ -320,7 +320,7 @@ REKVIZITY='''
   <h2>Банковские реквизиты</h2>
   <p>Расчетный счет: 40802810720000871188<br>Банк: ООО «Банк Точка»<br>БИК: 044525104<br>Корреспондентский счет: 30101810745374525104</p>
   <h2>Связь</h2>
-  <p>Почта: <a href="mailto:hello@doska.agency">hello@doska.agency</a><br>Сайт: doska.agency</p>
+  <p>Почта: <a href="mailto:hello@doskaagency.com">hello@doskaagency.com</a><br>Сайт: doska.agency</p>
 </div></main>
 '''
 USLOVIYA='''
@@ -357,13 +357,13 @@ USLOVIYA='''
     <li>если мы не выполнили работу в срок или не выполнили то, что обещано в договоре, вы вправе потребовать возврата оплаты за невыполненное;</li>
     <li>по технической поддержке неиспользованный оплаченный период пересчитывается и возвращается за вычетом уже оказанных услуг.</li>
   </ul>
-  <p>Возврат осуществляется тем же способом, которым вы платили, в течение 10 рабочих дней после получения заявления на <a href="mailto:hello@doska.agency">hello@doska.agency</a>.</p>
+  <p>Возврат осуществляется тем же способом, которым вы платили, в течение 10 рабочих дней после получения заявления на <a href="mailto:hello@doskaagency.com">hello@doskaagency.com</a>.</p>
 
   <h2>7. Права на результат</h2>
   <p>После полной оплаты исключительные права на созданные материалы переходят к вам, если иное не указано в договоре. Мы вправе показывать работу в портфолио, если вы не возражаете.</p>
 
   <h2>8. Претензии и связь</h2>
-  <p>Вопросы и претензии присылайте на <a href="mailto:hello@doska.agency">hello@doska.agency</a>. Мы отвечаем в течение пяти рабочих дней.</p>
+  <p>Вопросы и претензии присылайте на <a href="mailto:hello@doskaagency.com">hello@doskaagency.com</a>. Мы отвечаем в течение пяти рабочих дней.</p>
 </div></main>
 '''
 PODD='''
